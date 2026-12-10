@@ -1,0 +1,41 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}TaskFlow — Django Basics{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'tasks/css/style.css' %}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="brand" href="{% url 'tasks:list' %}">TaskFlow</a>
+            <nav class="nav-links" aria-label="Main navigation">
+                <a href="{% url 'tasks:list' %}">Tasks</a>
+                <a href="{% url 'tasks:categories' %}">Categories</a>
+                <a href="{% url 'tasks:create' %}" class="btn btn-primary">+ New Task</a>
+                <a href="/admin/" class="nav-muted">Admin</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container main-content">
+        {% if messages %}
+            <ul class="messages" aria-live="polite">
+                {% for message in messages %}
+                    <li class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p>Built with Django — Models, CBVs, FBVs, Forms, Templates, Static Files &amp; Admin.</p>
+        </div>
+    </footer>
+</body>
+</html>

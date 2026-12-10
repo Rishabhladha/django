@@ -1,0 +1,95 @@
+{% extends 'tasks/base.html' %}
+
+{% block title %}Tasks — TaskFlow{% endblock %}
+
+{% block content %}
+<section class="stats-grid" aria-label="Task summary">
+    <div class="stat-card">
+        <span class="stat-label">Total Tasks</span>
+        <strong class="stat-value">{{ total_count }}</strong>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Pending</span>
+        <strong class="stat-value">{{ pending_count }}</strong>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Completed</span>
+        <strong class="stat-value">{{ completed_count }}</strong>
+    </div>
+</section>
+
+<section class="card filter-card">
+    <form method="get" class="filter-form">
+        <div class="filter-field">
+            <label for="id_q">Search</label>
+            <input id="id_q" type="search" name="q" value="{{ current_query }}" placeholder="Search title or description...">
+        </div>
+        <div class="filter-field">
+            <label for="id_category">Category</label>
+            <select id="id_category" name="category">
+                <option value="">All categories</option>
+                {% for cat in categories %}
+                    <option value="{{ cat.pk }}" {% if current_category == cat.pk|stringformat:'s' %}selected{% endif %}>
+                        {{ cat.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="filter-field">
+            <label for="id_status">Status</label>
+            <select id="id_status" name="status">
+                <option value="">All</option>
+                <option value="pending" {% if current_status == 'pending' %}selected{% endif %}>Pending</option>
+                <option value="completed" {% if current_status == 'completed' %}selected{% endif %}>Completed</option>
+            </select>
+        </div>
+        <div class="filter-actions">
+            <button type="submit" class="btn btn-secondary">Filter</button>
+            <a href="{% url 'tasks:list' %}" class="btn btn-ghost">Reset</a>
+        </div>
+    </form>
+</section>
+
+<section class="task-list">
+    {% for task in tasks %}
+        <article class="card task-item {% if task.is_completed %}is-completed{% endif %}">
+            <div class="task-main">
+                <div class="task-header">
+                    <h2 class="task-title">
+                        <a href="{{ task.get_absolute_url }}">{{ task.title }}</a>
+                    </h2>
+                    <span class="badge priority-{{ task.priority|lower }}">{{ task.get_priority_display }}</span>
+                    {% if task.category %}
+                        <span class="badge category-badge" style="--cat-color: {{ task.category.color }};">
+                            {{ task.category.name }}
+                        </span>
+                    {% endif %}
+                </div>
+                {% if task.description %}
+                    <p class="task-desc">{{ task.description|truncatewords:24 }}</p>
+                {% endif %}
+                <p class="task-meta">
+                    {% if task.due_date %}Due: {{ task.due_date|date:"M d, Y" }} &middot; {% endif %}
+                    Created {{ task.created_at|timesince }} ago
+                </p>
+            </div>
+            <div class="task-actions">
+                <form method="post" action="{% url 'tasks:toggle' task.pk %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <button type="submit" class="btn btn-sm {% if task.is_completed %}btn-ghost{% else %}btn-success{% endif %}">
+                        {% if task.is_completed %}Reopen{% else %}Complete{% endif %}
+                    </button>
+                </form>
+                <a href="{% url 'tasks:update' task.pk %}" class="btn btn-sm btn-secondary">Edit</a>
+                <a href="{% url 'tasks:delete' task.pk %}" class="btn btn-sm btn-danger">Delete</a>
+            </div>
+        </article>
+    {% empty %}
+        <div class="card empty-state">
+            <p>No tasks found. Create your first task to get started.</p>
+            <a href="{% url 'tasks:create' %}" class="btn btn-primary">+ Create Task</a>
+        </div>
+    {% endfor %}
+</section>
+{% endblock %}

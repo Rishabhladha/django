@@ -1,0 +1,30 @@
+{% extends 'tasks/base.html' %}
+
+{% block title %}{% if object %}Edit Task{% else %}New Task{% endif %} — TaskFlow{% endblock %}
+
+{% block content %}
+<section class="card form-card">
+    <h1>{% if object %}Edit Task{% else %}Create New Task{% endif %}</h1>
+    <form method="post" class="stacked-form" novalidate>
+        {% csrf_token %}
+        {% for field in form %}
+            <div class="form-group {% if field.field.widget.input_type == 'checkbox' %}form-checkbox{% endif %}">
+                {{ field.label_tag }}
+                {{ field }}
+                {% if field.help_text %}
+                    <small class="help-text">{{ field.help_text }}</small>
+                {% endif %}
+                {% for error in field.errors %}
+                    <p class="field-error">{{ error }}</p>
+                {% endfor %}
+            </div>
+        {% endfor %}
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+                {% if object %}Save Changes{% else %}Create Task{% endif %}
+            </button>
+            <a href="{% url 'tasks:list' %}" class="btn btn-ghost">Cancel</a>
+        </div>
+    </form>
+</section>
+{% endblock %}
